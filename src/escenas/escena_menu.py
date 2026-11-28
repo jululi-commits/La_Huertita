@@ -96,7 +96,7 @@ class EscenaMenu(EscenaBase):
             pantalla.blit(surf_titulo, (ancho // 2 - surf_titulo.get_width() // 2, y_top_bloque))
 
         if self.fuente_subtitulo:
-            surf_sub = self.fuente_subtitulo.render("Granja Ecológica", True, (170, 210, 185))
+            surf_sub = self.fuente_subtitulo.render("Granja Ecológica", True, (5, 10, 8))
             pantalla.blit(surf_sub, (ancho // 2 - surf_sub.get_width() // 2, y_top_bloque + 72))
 
         # 3. Dibujar los botones principales: Jugar, Salir centrados

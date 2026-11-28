@@ -92,7 +92,7 @@ class EntidadBase:
 
 class Plantas(EntidadBase):
     # Atributos de clase (valores globales por defecto para todas las plantas)
-    VELOCIDAD_CRECIMIENTO: float = 5.0
+    VELOCIDAD_CRECIMIENTO: float = 2.0
     CRECIMIENTO_MAXIMO: float = 100.0
 
     def __init__(
@@ -288,7 +288,7 @@ class Basurero(EntidadBase):
         y: float = 0.0,
         ancho: float = 40.0,
         alto: float = 40.0,
-        vx: float = 85.0,
+        vx: float = 90.0,
         direccion: int = 1,  # 1: hacia la derecha, -1: hacia la izquierda
         color: Tuple[int, int, int] = (250, 130, 25),  # Cuadrado naranja
     ) -> None:
@@ -324,9 +324,12 @@ class Basurero(EntidadBase):
         rect_estanque: Optional[pygame.Rect] = None,
         rect_puente: Optional[pygame.Rect] = None,
         ancho_pantalla: int = 1024,
+        puede_tirar: bool = True,
     ) -> Optional[Basura]:
         """
         Actualiza el desplazamiento sobre el eje X y gestiona los estados de patrulla o huida.
+        Solo suelta basura si puede_tirar es True (hay al menos una planta sin madurar)
+        y el estanque aún tiene pureza mayor a 0.
         Retorna la basura soltada (si corresponde en este frame) o None.
         """
         super().actualizar(dt)
@@ -338,8 +341,8 @@ class Basurero(EntidadBase):
         elif self.vx < 0 and self.x < -margen:
             self.fuera_de_pantalla = True
 
-        # En estado de huida no tira basura
-        if self.estado == "huida":
+        # En estado de huida o si ya no puede tirar basura (todas las plantas maduraron), no tira basura
+        if self.estado == "huida" or not puede_tirar:
             return None
 
         # En estado de patrulla: tira basura periódicamente si el estanque no llegó a pureza 0

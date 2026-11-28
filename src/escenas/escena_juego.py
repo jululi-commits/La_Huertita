@@ -43,10 +43,10 @@ class EscenaJuego(EscenaBase):
         self.rect_planta_rosa: pygame.Rect = pygame.Rect(0, 0, 0, 0)
 
         # Control de oleadas de Basureros y basura
-        self.temporizador_spawn: float = 0.0
-        self.intervalo_spawn: float = 5.0
-        self.temporizador_oleada: float = 0.0
-        self.intervalo_oleada: float = 12.0  # Cada 12 segundos se activa una oleada de basureros
+        self.temporizador_spawn: float = 1.0
+        self.intervalo_spawn: float = 3.0
+        self.temporizador_oleada: float = 3.0
+        self.intervalo_oleada: float = 5.0  # Cada 5 segundos se activa una oleada de basureros
 
         # Estado del Modal de Pausa
         self.mostrar_modal_pausa: bool = False
@@ -272,6 +272,8 @@ class EscenaJuego(EscenaBase):
                     self.lanzar_oleada(random.randint(1, 2))
 
         # 3. Actualizar basureros (movimiento sobre el puente y tirado de basura)
+        # Solo tiran basura si todavía hay plantas creciendo. Si todas maduraron, continúan caminando sin tirar basura.
+        hay_creciendo = self.hay_plantas_creciendo()
         for b in list(self.basureros):
             b.actualizar(
                 dt,
@@ -279,6 +281,7 @@ class EscenaJuego(EscenaBase):
                 rect_estanque=self.rect_estanque,
                 rect_puente=self.rect_puente,
                 ancho_pantalla=ancho,
+                puede_tirar=hay_creciendo,
             )
             # Eliminar basurero una vez que huyó o cruzó y salió de la pantalla
             if b.fuera_de_pantalla:
@@ -374,18 +377,18 @@ class EscenaJuego(EscenaBase):
         rect_modal = pygame.Rect(x_modal, y_modal, ancho_modal, alto_modal)
 
         pygame.draw.rect(pantalla, (5, 10, 8), (x_modal + 6, y_modal + 6, ancho_modal, alto_modal), border_radius=14)
-        pygame.draw.rect(pantalla, (20, 36, 26), rect_modal, border_radius=14)
+        pygame.draw.rect(pantalla, (0, 255, 255), rect_modal, border_radius=14)
         pygame.draw.rect(pantalla, (200, 170, 90), rect_modal, width=3, border_radius=14)
 
         if self.fuente_modal_titulo:
-            surf_titulo = self.fuente_modal_titulo.render("PAUSA", True, (240, 215, 120))
+            surf_titulo = self.fuente_modal_titulo.render("PAUSA", True, (5, 10, 8))
             pantalla.blit(surf_titulo, surf_titulo.get_rect(center=(ancho_pantalla // 2, y_modal + 40)))
 
         pygame.draw.line(pantalla, (80, 130, 95), (x_modal + 30, y_modal + 75), (x_modal + ancho_modal - 30, y_modal + 75), 2)
 
-        etiquetas_botones = ["Volver al Menú", "Seguir Jugando"]
-        ancho_btn, alto_btn = 260, 48
-        y_inicio_btns = y_modal + 100
+        etiquetas_botones = ["Seguir Jugando","Volver al Menú"]
+        ancho_btn, alto_btn = 260, 58
+        y_inicio_btns = y_modal + 125
         gap_btns = 18
 
         self.botones_pausa.clear()
